@@ -589,6 +589,9 @@ code:not(pre code) {
 .ws-lg-locked::before {
   background: #15181f;
   border-color: #2f3543;
+  /* Dashed like the node it stands for (assets/graph.js): with every name
+     shown (PLAN.md §72), the outline is the non-colour signal for "locked". */
+  border-style: dashed;
 }
 .ws-lg-path::before {
   background: #00ff97;

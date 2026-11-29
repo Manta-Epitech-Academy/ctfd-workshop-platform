@@ -7,7 +7,9 @@
   One Bootstrap card per part. State is carried by an icon AND a word AND the
   card border — never colour alone, which is invisible to ~8% of men and to
   anyone reading this off a projector. A locked card names the one thing that
-  opens it and links there, so the index is never a dead end.
+  has to be finished before its steps can be validated, and links there, so
+  the index is never a dead end. Its own button still opens it: reading is
+  never locked (PLAN.md §72).
 #}
 
 {# No glyph in the markup: `.ws-card-icon::before` draws it from the state
@@ -43,17 +45,19 @@
 
             {% if card.state == 'locked' %}
               <p class="card-text ws-card-note">
+                <i class="fas fa-lock" aria-hidden="true"></i>
                 {% if card.blocked_by %}
                   {# One sentence listing every blocker, like the step page:
-                     « Termine “A”, “B” pour ouvrir cette partie. » #}
+                     « Termine “A”, “B” pour pouvoir valider les étapes de
+                     cette partie. » #}
                   {% trans %}Finish{% endtrans %}
                   {%- for b in card.blocked_by %}
                     “<a href="{{ b.href or '#' }}">{{ b.name }}</a>”
                     {%- if not loop.last %},{% endif %}
                   {%- endfor %}
-                  {% trans %}to open this part.{% endtrans %}
+                  {% trans %}to validate the steps of this part.{% endtrans %}
                 {% else %}
-                  {% trans %}Not available yet.{% endtrans %}
+                  {% trans %}Its steps cannot be validated yet.{% endtrans %}
                 {% endif %}
               </p>
             {% endif %}
@@ -62,8 +66,8 @@
                cards of different text length. #}
             <div class="mt-auto pt-3">
               {% if card.state == 'locked' %}
-                {# Still a link: a participant may want to read ahead, and the
-                   part page explains itself. Muted so it does not compete with
+                {# « Lire »: the whole part can be read ahead (§72), only its
+                   validation waits. Muted so it does not compete with
                    the one card that is actually actionable — and deliberately
                    NOT stretched-link, which would overlay the whole card and
                    swallow the clicks on the blocker link above it. #}

@@ -8,14 +8,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-29 12:32+0900\n"
+"POT-Creation-Date: 2026-11-29 11:52+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #, python-format
 msgid "%(count)s answer"
@@ -60,30 +60,11 @@ msgstr ""
 msgid "Bonus"
 msgstr ""
 
+#, python-format
 msgid "Certificate no. %(serial)s"
 msgstr ""
 
-#, python-format
-msgid ""
-"and earned %(points)s XP by completing %(num)s step out of %(total)s."
-msgid_plural ""
-"and earned %(points)s XP by completing %(num)s steps out of %(total)s."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Certificate of participation"
-msgstr ""
-
-msgid "The 3D scene could not be loaded."
-msgstr ""
-
-msgid "The 3D scene did not load. Trying again…"
-msgstr ""
-
-msgid "Try again"
-msgstr ""
-
-msgid "certificate-%(name)s.pdf"
 msgstr ""
 
 msgid "Challenges"
@@ -132,6 +113,7 @@ msgstr ""
 msgid "Could not save that — try again."
 msgstr ""
 
+#, python-format
 msgid "Digitally signed by %(address)s"
 msgstr ""
 
@@ -158,7 +140,7 @@ msgstr ""
 msgid "Enter your code to get your work back."
 msgstr ""
 
-msgid "Everything the workshop has given you so far, in one place."
+msgid "Everything the workshop gives you, in one place."
 msgstr ""
 
 msgid "Finish"
@@ -240,9 +222,7 @@ msgstr ""
 msgid "Introduction"
 msgstr ""
 
-msgid "is hereby awarded this certificate"
-msgstr ""
-
+#, python-format
 msgid "Issued on %(date)s"
 msgstr ""
 
@@ -252,6 +232,9 @@ msgstr ""
 msgid ""
 "It is what lets you come back. Nobody can give it back to you: if you "
 "lose it, you start over."
+msgstr ""
+
+msgid "Its steps cannot be validated yet."
 msgstr ""
 
 msgid "Join"
@@ -290,9 +273,6 @@ msgstr ""
 msgid "Misconfigured quiz, please report it"
 msgstr ""
 
-msgid "my-workshop-code.pdf"
-msgstr ""
-
 #, python-format
 msgid "Next part: %(title)s"
 msgstr ""
@@ -304,9 +284,6 @@ msgid "No longer part of the subject"
 msgstr ""
 
 msgid "Nobody checks this for you: mark the step done once your work is finished."
-msgstr ""
-
-msgid "Not available yet."
 msgstr ""
 
 msgid "Not started"
@@ -342,9 +319,6 @@ msgid "Open the toolbox in a new tab"
 msgstr ""
 
 msgid "Optional — it does not count towards your progress"
-msgstr ""
-
-msgid "or"
 msgstr ""
 
 msgid ""
@@ -386,9 +360,6 @@ msgstr ""
 msgid "Powered by CTFd"
 msgstr ""
 
-msgid "Preview"
-msgstr ""
-
 msgid "Profile"
 msgstr ""
 
@@ -401,7 +372,10 @@ msgstr ""
 msgid "Reset my progress"
 msgstr ""
 
-msgid "Reset your own progress? Your solved steps, attempts, opened hints and ratings on this instance are deleted, and your code in the runtime is erased. Participants are not affected."
+msgid ""
+"Reset your own progress? Your solved steps, attempts, opened hints and "
+"ratings on this instance are deleted, and your code in the runtime is "
+"erased. Participants are not affected."
 msgstr ""
 
 msgid "Review"
@@ -420,6 +394,9 @@ msgid "Settings"
 msgstr ""
 
 msgid "Several ways on from here — pick one:"
+msgstr ""
+
+msgid "Show every subject"
 msgstr ""
 
 msgid "Side by side"
@@ -486,6 +463,12 @@ msgstr ""
 msgid "That user name is already taken"
 msgstr ""
 
+msgid "The 3D scene could not be loaded."
+msgstr ""
+
+msgid "The 3D scene did not load. Trying again…"
+msgstr ""
+
 msgid "The code you were given by whoever set this instance up."
 msgstr ""
 
@@ -507,14 +490,16 @@ msgstr ""
 msgid "This code is not valid. Check it or ask your supervisor for the right one."
 msgstr ""
 
+#, python-format
 msgid ""
-"This creates a local supervisor account, not a Jump one. To sign in again "
-"later, go to %(link)s."
+"This creates a local supervisor account, not a Jump one. To sign in again"
+" later, go to %(link)s."
 msgstr ""
 
 msgid "This event has not started yet. Come back when it starts."
 msgstr ""
 
+#, python-brace-format
 msgid "This event has not started yet. Your code will work from {when}."
 msgstr ""
 
@@ -527,16 +512,13 @@ msgstr ""
 msgid "This page is out of date. Reload it, then try again."
 msgstr ""
 
-msgid "This page needs a secure connection (https). Tell your supervisor."
-msgstr ""
-
 msgid "This page needs JavaScript."
 msgstr ""
 
-msgid "This step is just something to read"
+msgid "This page needs a secure connection (https). Tell your supervisor."
 msgstr ""
 
-msgid "This step is not available yet."
+msgid "This step is just something to read"
 msgstr ""
 
 msgid "This subject carries no toolbox yet."
@@ -567,18 +549,6 @@ msgstr ""
 msgid "Too hard"
 msgstr ""
 
-msgid "took part in the workshop “%(title)s” at Epitech %(campus)s,"
-msgstr ""
-
-msgid "took part in the workshop “%(title)s” on %(date)s at Epitech %(campus)s,"
-msgstr ""
-
-msgid "took part in the workshop “%(title)s” on %(date)s,"
-msgstr ""
-
-msgid "took part in the workshop “%(title)s”,"
-msgstr ""
-
 msgid "Toolbox"
 msgstr ""
 
@@ -588,11 +558,11 @@ msgstr ""
 msgid "Tools, step by step"
 msgstr ""
 
-#, python-brace-format
-msgid "Unlock this hint for {n} points?"
+msgid "Try again"
 msgstr ""
 
-msgid "Unlocks with this step."
+#, python-brace-format
+msgid "Unlock this hint for {n} points?"
 msgstr ""
 
 msgid "User Name"
@@ -605,6 +575,10 @@ msgid "Validation code"
 msgstr ""
 
 msgid "View hint"
+msgstr ""
+
+#, python-format
+msgid "What %(subject)s gives you, in one place."
 msgstr ""
 
 msgid ""
@@ -633,6 +607,9 @@ msgstr ""
 msgid "You are signed in. Come back when your instructor opens it."
 msgstr ""
 
+msgid "You cannot validate this step yet."
+msgstr ""
+
 msgid "Your browser blocked the new tab, so it opened beside the subject instead."
 msgstr ""
 
@@ -642,46 +619,13 @@ msgstr ""
 msgid "Your email address is not from an allowed domain"
 msgstr ""
 
-msgid "available"
-msgstr ""
-
-msgid "done"
-msgstr ""
-
-msgid "locked"
-msgstr ""
-
-msgid "next"
-msgstr ""
-
-msgid "starter"
-msgstr ""
-
-msgid "to open this part."
-msgstr ""
-
-msgid "to unlock this step."
-msgstr ""
-
-msgid "your path"
-msgstr ""
-
 msgid "Your personal code"
 msgstr ""
-
-msgid "your pick"
 
 msgid "Your progress could not be reset."
 msgstr ""
 
 msgid "Your work is no longer being saved. Reload the page."
-msgstr ""
-
-#, python-format
-msgid "What %(subject)s has given you so far, in one place."
-msgstr ""
-
-msgid "Show every subject"
 msgstr ""
 
 msgid ""
@@ -691,3 +635,72 @@ msgstr ""
 
 msgid "Your work is saved encrypted. Only your personal code can open it."
 msgstr ""
+
+#, python-format
+msgid "and earned %(points)s XP by completing %(num)s step out of %(total)s."
+msgid_plural "and earned %(points)s XP by completing %(num)s steps out of %(total)s."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "available"
+msgstr ""
+
+#, python-format
+msgid "certificate-%(name)s.pdf"
+msgstr ""
+
+msgid "done"
+msgstr ""
+
+msgid "is hereby awarded this certificate"
+msgstr ""
+
+msgid "locked"
+msgstr ""
+
+msgid "my-workshop-code.pdf"
+msgstr ""
+
+msgid "next"
+msgstr ""
+
+msgid "open this step"
+msgstr ""
+
+msgid "or"
+msgstr ""
+
+msgid "starter"
+msgstr ""
+
+msgid "to validate the steps of this part."
+msgstr ""
+
+msgid "to validate this step."
+msgstr ""
+
+#, python-format
+msgid "took part in the workshop “%(title)s” at Epitech %(campus)s,"
+msgstr ""
+
+#, python-format
+msgid "took part in the workshop “%(title)s” on %(date)s at Epitech %(campus)s,"
+msgstr ""
+
+#, python-format
+msgid "took part in the workshop “%(title)s” on %(date)s,"
+msgstr ""
+
+#, python-format
+msgid "took part in the workshop “%(title)s”,"
+msgstr ""
+
+msgid "you can read it; finish the steps before it to validate it"
+msgstr ""
+
+msgid "your path"
+msgstr ""
+
+msgid "your pick"
+msgstr ""
+

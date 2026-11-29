@@ -893,6 +893,20 @@ img[src$=".ppm"] { visibility: hidden; }
 .ws-feedback-pending, .ws-feedback-empty { opacity: 0.7; }
 .ws-solved-note { color: var(--bs-success, #198754); font-weight: 600; margin-top: 0.5rem; }
 .ws-locked-note { padding: 0.4rem 0 0.6rem; font-size: 0.9rem; opacity: 0.8; }
+/* A step read ahead of its prerequisites (PLAN.md §72): the form is there,
+   disabled, and this line takes the place of its buttons. The padlock and the
+   words carry the state; the muted fields only corroborate it. */
+.ws-form-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ws-form-waiting .ws-form-fields { opacity: 0.6; }
+.ws-waiting-note { margin: 0.6rem 0 0; opacity: 1; }
+.ws-waiting-note .fa-lock { margin-right: 0.35rem; opacity: 0.7; }
+/* An open locked step is a page to read, not a quiet row: give it back the
+   card it would have once unlocked. */
+.ws-step.ws-locked[open] {
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  background: var(--bs-card-bg, var(--bs-body-bg));
+  margin: 0.65rem 0;
+}
 
 /* ------------------------------------------------------------------ *
  * Workshop index (/workshop) — one card per part
@@ -1126,7 +1140,8 @@ body.ws-has-pane { overflow-x: hidden; }
   content: ""; display: inline-block; width: 12px; height: 12px;
   margin-right: 6px; vertical-align: middle; border: 2px solid;
 }
-/* Nodes are links to their challenge (locked ones are not clickable) */
+/* Nodes are links to their step. A locked one is too on the Parcours page — it
+   can be read ahead (PLAN.md §72) — and is a plain box only on CTFd's board. */
 .ws-parcours-svg a.ws-node-link { cursor: pointer; text-decoration: none; }
 /* Brighten in place on hover: a fixed hover fill would repaint a solved (green)
    node with the same colour as an available (blue) one and lose the state. */

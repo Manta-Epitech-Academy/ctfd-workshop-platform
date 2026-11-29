@@ -303,11 +303,20 @@ def _body(challenge, user, validation=None, solved=False):
         # puts the do-it section in the second one.
         "description": markup(box_doit_section(before.replace(HERE, "").strip())),
         "description_after": markup(box_doit_section(after.replace(HERE, "").strip())),
-        # Only the names, and only to render the link: the section itself is on
-        # the toolbox page. Derived from the author's own titles, so the line
-        # and the section cannot drift.
+        # The names, for the line that stands where the section was. Derived
+        # from the author's own titles, so the line and the section cannot
+        # drift.
         "tools": [markup(name) for name in tool_names(toolbox)],
         "has_toolbox": bool(toolbox),
+        # The step's own reference, rendered once more for the dialog its
+        # « open the toolbox » button opens on this page (assets/
+        # workshop_page.js): this step's tools only, cut the same way the
+        # toolbox page cuts them (`_reference`), so a tool reads the same in
+        # both places. The page carries it in an inert <template>, which loads
+        # no image and starts no animation until the dialog is opened.
+        "toolbox_html": markup(strip_leading_heading(toolbox)) if toolbox else "",
+        "glossary_title": markup(lift_leading_heading(glossary)[0]) if glossary else "",
+        "glossary_html": markup(lift_leading_heading(glossary)[1]) if glossary else "",
         # A step whose only reference is a glossary (the introduction) still
         # gets the line, or its table would vanish with no trace of where to.
         "has_glossary": bool(glossary),

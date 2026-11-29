@@ -47,10 +47,19 @@ Reference material an author fences in the content — `<!-- ws:toolbox -->` aro
 tools, `<!-- ws:glossary -->` around a glossary — is lifted out of the step and gathered on
 `/toolbox`, a navbar entry that opens in its own tab. The step keeps a line in the same
 position naming what was there (names derived from the `🧰`/`🗺️` titles, nothing to
-maintain) and linking to it. A section is open exactly when its step is: a locked step shows
+maintain) and a button. A section is open exactly when its step is: a locked step shows
 its name and nothing else, so the page has the same shape from the first minute. Everything
 lives in `toolbox.py` (pure helpers) and `page.py` (`_reference`, the route); the markers
 travel inside the challenge description like `ws:resume` does, so nothing is stored twice.
+
+The step's button opens a dialog with **that step's sections only** (PLAN.md §73). `_body`
+renders them into a `<template>` beside the button (`workshop_step_body.html`), cut the way
+`_reference` cuts them, so a tool reads the same in both places and nothing is parsed in the
+browser. `assets/workshop_page.js` copies the template into one shared `<dialog>` opened with
+`showModal()` — the top layer, so it is never behind the runtime pane — and empties it on
+close, which stops the `ws:anim` videos `anim.js` built in it. The button is still a link to
+`/toolbox#step-<id>` underneath: a ctrl-click, or a page without the script, gets the whole
+toolbox in a tab.
 
 ## Enlarging an image, and its caption (`assets/zoom.js`)
 

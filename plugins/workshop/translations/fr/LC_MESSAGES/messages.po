@@ -101,6 +101,9 @@ msgstr "Vérification…"
 msgid "Click a step to open it."
 msgstr "Clique sur une étape pour l'ouvrir."
 
+msgid "Close the toolbox"
+msgstr "Fermer la boîte à outils"
+
 msgid "Completed"
 msgstr "Terminé"
 
@@ -430,6 +433,9 @@ msgstr "Revoir"
 
 msgid "Scoreboard"
 msgstr ""
+
+msgid "See the whole toolbox"
+msgstr "Voir toute la boîte à outils"
 
 msgid "Send"
 msgstr "Envoyer"

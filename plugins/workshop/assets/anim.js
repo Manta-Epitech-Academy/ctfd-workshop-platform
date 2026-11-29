@@ -196,7 +196,8 @@
       else if (ev.key === "ArrowLeft") { ev.preventDefault(); jump(-1); }
       else if (ev.key === "ArrowRight") { ev.preventDefault(); jump(1); }
       else if (ev.key === "f" || ev.key === "F") { ev.preventDefault(); toggleFull(); }
-      else if (ev.key === "Escape" && figure.classList.contains("ws-anim-large")) { figure.classList.remove("ws-anim-large"); labelFull(); }
+      // Cancelled, so a dialog the figure sits in (a step's toolbox) stays open.
+      else if (ev.key === "Escape" && figure.classList.contains("ws-anim-large")) { ev.preventDefault(); figure.classList.remove("ws-anim-large"); labelFull(); }
     });
     figure.tabIndex = 0;
     video.addEventListener("timeupdate", refresh);

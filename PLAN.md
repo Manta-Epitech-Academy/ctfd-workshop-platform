@@ -6103,3 +6103,40 @@ the only way to be filed under a code is the token door, and off closed it.
   state.
 - Checks: `scripts/board_codes_check.py` (new, 33 checks), and `toggle_check.py` now restores
   any of the three states.
+
+## 73. A step's toolbox in a dialog (2026-11-29)
+
+Asked for (Kevin): « une version intégrée à la page workshop : une modale qui s'ouvre et qui
+porte uniquement sur les outils de l'étape en cours ». « Ouvrir la boîte à outils » used to open
+`/toolbox` in a new tab, which holds every tool of the subject; the participant wanted the three
+tools of the step in front of them.
+
+- **The button opens a `<dialog>` over the page** with that step's sections only: its toolbox
+  and, if it has one, its glossary entry (the introduction's glossary is its only reference, and
+  its button must not open an empty dialog). A link at the bottom opens the whole `/toolbox` in a
+  tab.
+- **Rendered by the server, once.** `_body` cuts the step's regions the way `_reference` does
+  (`strip_leading_heading`, `lift_leading_heading`) and the step body carries them in a
+  `<template>` beside the button. Inert until used: no image fetched, no video player built. The
+  endpoint that refills a step after a solve renders the same partial, so it carries it too.
+  Rejected: a fetch of `/toolbox` and a cut in JS (a second parser), and an endpoint per step (a
+  round trip on every click for something already rendered).
+- **`showModal()`, like the image zoom.** The top layer is above the runtime pane whatever its
+  z-index; the page behind becomes inert; Escape closes; Tab is wrapped inside; focus goes to the
+  dialog (labelled by the step title) and comes back to the button.
+- **With the runtime pane open, the dialog takes the subject's column** and leaves the code in
+  sight under the backdrop, when that column is at least 560px wide; otherwise it is centred. The
+  pane's frame is not touched: it keeps running and is the same frame after the dialog closes.
+  Full screen on a phone (≤ 600px).
+- **Animations:** the template's copy is inserted into a `.challenge-desc`, so `anim.js` builds
+  the players through its MutationObserver, as for a body filled after a solve. Closing pauses
+  every video and empties the dialog. `anim.js` now cancels the Escape that shrinks an
+  animation shown large, so that key does not also close the dialog.
+- **Progressive:** the button is still the `/toolbox#step-<id>` link. A modified click, or a page
+  without the script, gets the old behaviour.
+- Two French strings added (« Fermer la boîte à outils », « Voir toute la boîte à outils »).
+- Checked on a local instance with Santa Shooter, in Chromium at 1300×700 and 390×844: one
+  button per step that has a toolbox, label, focus in and back, Tab and Shift+Tab kept inside,
+  Escape, backdrop and close button, an animation playing inside and paused and unloaded on
+  close, code highlighted, the dialog beside an open TIC-80 pane and on top of it, the pane's
+  frame the same after closing.

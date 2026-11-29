@@ -11,9 +11,9 @@ repo into a fresh CTFd instance, idempotently.
  3. attendee checks: intro page, progression (locked = '???'), full
     instructions with context, hint, quiz gating + grading, no answer leaks
  4. navigation UX: the graph endpoint exposes the DAG (branch out of
-    exercise 1, anonymized locked names) and the Parcours page is created
+    exercise 1, every name readable) and the Parcours page is created
  5. the single-page workshop view (/workshop) renders the whole subject with
-    per-step state, and never serves a locked statement
+    per-step state; a locked step is readable but cannot be validated (§72)
  6. re-sync is idempotent: nothing re-created, solves preserved
  7. a content edit re-syncs in place (description updated, solve kept)
 
@@ -367,7 +367,9 @@ def main():
     branch = [i for i in succ if gmap[i]["unlocked"] and not gmap[i]["solved"]]
     check(len(branch) >= 2, "both branches unlocked & unsolved -> modal shows a choice")
     locked = next(n for n in graph["nodes"] if not n["unlocked"])
-    check(locked["name"] == "???", "locked challenge name anonymized in the graph")
+    # Reading is never locked (PLAN.md §72): the graph names what the page shows.
+    check(locked["name"] != "???", "a locked step keeps its name in the graph")
+    check(locked["unlocked"] is False, "and still says it cannot be validated yet")
     # Where a node leads. The server builds it, because only the server knows
     # which document a challenge belongs to — and it must be the workshop page,
     # not CTFd's own board: the board is the same steps in the presentation the
@@ -394,8 +396,12 @@ def main():
     check("ws-node-link" in asset and 'setAttribute("href"' in asset,
           "Parcours nodes render as real links to their step")
     css = requests.get(BASE + "/plugins/workshop/assets/workshop.css").text
-    check(".ws-node-locked { cursor: not-allowed" in css,
-          "locked nodes are not presented as clickable")
+    # A locked node is a link on Parcours (it can be read, §72) and a plain box
+    # only on CTFd's board, which lists unlocked challenges alone.
+    check("n.unlocked || !onChallengeBoard()" in asset,
+          "locked nodes link to their step on Parcours, not on the board")
+    check('"stroke-dasharray"' in asset,
+          "a locked node is told apart by its outline, not by colour alone")
 
     qid = quiz_ids["btn-doc"][0]
     body = api(s, "GET", f"/challenges/{qid}").text
@@ -455,11 +461,19 @@ def main():
     # 100% without it, which is what actually gets the feedback in.
     check('data-counts="0"' not in page.text,
           "every step counts towards the progress bar, the rating included")
-    # Locked steps advertise their title but never their statement.
+    # A locked step is read in full; only its validation waits (PLAN.md §72).
     late = ex_ids["vies-gameover"]
-    check("ws-locked-note" in page.text, "locked steps explain what unlocks them")
+    check("ws-waiting-note" in page.text,
+          "locked steps say which step to finish before validating them")
     r = s.get(BASE + f"/api/v1/workshop/step/{late}")
-    check(r.status_code == 403, "step endpoint refuses a locked statement")
+    late_html = r.json()["data"]["html"] if r.status_code == 200 else ""
+    check(r.status_code == 200 and "ws-statement" in late_html,
+          "step endpoint serves a locked step's statement")
+    check('data-waiting="1"' in late_html and "ws-submit-btn" not in late_html
+          and "<fieldset class=\"ws-form-fields\" disabled>" in late_html,
+          "with its answer control disabled and no submit button")
+    check(attempt(s, late, "x") == "forbidden",
+          "and CTFd still refuses an attempt on it")
     r = s.get(BASE + f"/api/v1/workshop/step/{nxt}")
     check(r.status_code == 200 and "ws-form" in r.json()["data"]["html"],
           "step endpoint serves an unlocked step (fills it in place on unlock)")
@@ -864,12 +878,15 @@ def main():
           "a participant who has solved nothing still gets the part introduction")
     check(lead_text[:40].strip() in re.sub(r"\s+", " ", locked_text),
           "including the prose the exercise after it says to reuse")
-    # ...and the statement it introduces is still withheld.
+    # ...and so does the statement it introduces: reading is never locked
+    # (§72), only the validation control waits.
     pad = locked_page.split(f'id="step-{ex_ids["pad-direction"]}"', 1)
     check(len(pad) == 2, "the locked step is on the page")
-    step_html = pad[1].split('class="ws-step', 1)[0]
-    check("ws-locked" in locked_page and "ws-statement" not in step_html,
-          "while the locked step itself still hands out no statement")
+    step_html = pad[1].split('class="ws-step ', 1)[0]
+    check("ws-locked" in locked_page and "ws-statement" in step_html,
+          "the locked step's own statement is readable too")
+    check('data-waiting="1"' in step_html and "ws-submit-btn" not in step_html,
+          "while its validation control waits")
 
     print("== A part named after the page does not print the title twice ==")
     cid = ex_ids["pad-direction"]

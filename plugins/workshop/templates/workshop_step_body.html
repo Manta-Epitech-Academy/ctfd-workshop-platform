@@ -62,11 +62,12 @@
   <div class="ws-statement challenge-desc">{{ step.body.description }}</div>
 
   {% if step.body.has_toolbox or step.body.has_glossary %}
-    {# The section itself is on /toolbox (page.py `_reference`). The names are
-       here because "is there anything new in it" has to be answerable without
-       leaving the step. A step whose only region is a glossary (the
-       introduction) gets the line too: its table must not vanish with no
-       trace of where it went. #}
+    {# The section itself opens in a dialog over this page, and the whole of
+       it is on /toolbox (page.py `_reference`). The names are here because "is
+       there anything new in it" has to be answerable without opening
+       anything. A step whose only region is a glossary (the introduction)
+       gets the line too: its table must not vanish with no trace of where it
+       went. #}
     {# Exactly two children, and they have to stay two: the panel lays them out
        with `gap`, which would otherwise put space around every comma in the
        list. #}
@@ -87,15 +88,38 @@
       {# The platform's own primary button, not a lookalike: hover, press and
          disabled states, and the colours in both themes, are the theme's
          (epitech-theme.css). Only the pill shape is added here. #}
-      {# A new tab, deliberately: this is looked up *while* working on the step,
-         and coming back must not cost the runtime pane (it reloads) or the
-         place in a page of thirty steps. `noopener` for the usual reason. The
-         aria-label says what the visible label cannot fit. #}
+      {# A dialog over this page, with this step's tools only: this is looked
+         up *while* working on the step, and coming back must not cost the
+         runtime pane (it reloads) or the place in a page of thirty steps.
+         assets/workshop_page.js opens it and turns the link into the button
+         it then is. The link is what is left without that script: the whole
+         toolbox, in a new tab for the same reason, `noopener` for the usual
+         one. The aria-label says what the visible label cannot fit, and the
+         script drops it with the new tab. #}
       <a class="btn btn-primary btn-sm ws-toolbox-open"
          href="{{ url_for('workshop_page.toolbox', subject=subject or None) }}#{{ anchor }}"
          target="_blank" rel="noopener"
+         data-toolbox="ws-toolbox-{{ step.id }}"
          aria-label="{{ _("Open the toolbox in a new tab") }}">{% trans %}Open the toolbox{% endtrans %}</a>
     </p>
+    {# What the dialog shows: the step's own sections, rendered here once, in
+       the same markup as the toolbox page so a tool reads the same in both.
+       A <template> is inert — no image is fetched, no animation is built
+       (assets/anim.js) and nothing is announced — until the script copies it
+       into the dialog. #}
+    <template id="ws-toolbox-{{ step.id }}" data-title="{{ step.name }}">
+      {% if step.body.glossary_html %}
+        <section class="ws-toolbox-dialog-section">
+          {% if step.body.glossary_title %}<h3 class="ws-tool-title">{{ step.body.glossary_title }}</h3>{% endif %}
+          <div class="ws-tool-body challenge-desc">{{ step.body.glossary_html }}</div>
+        </section>
+      {% endif %}
+      {% if step.body.toolbox_html %}
+        <section class="ws-toolbox-dialog-section">
+          <div class="ws-tool-body challenge-desc">{{ step.body.toolbox_html }}</div>
+        </section>
+      {% endif %}
+    </template>
   {% endif %}
 
   {% if step.body.description_after %}

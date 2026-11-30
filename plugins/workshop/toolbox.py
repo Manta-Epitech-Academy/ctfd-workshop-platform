@@ -13,8 +13,9 @@ needs it — and fences them in HTML comments (convention §3.4b), the same way
 Each quoted block in the region is one tool, named by the backticks on its
 first line (`return` here); the emoji and « Outil #1 : » are decoration.
 
-The step page then shows a line naming the tools and linking to `/toolbox`,
-which collects every one of them in reading order. Two reasons for that split:
+The step page then shows a line naming the tools, whose button opens that
+step's own sections in a dialog (assets/workshop_page.js), and `/toolbox`
+collects every one of them in reading order. Two reasons for that split:
 a step page that opens with half a screen of reference material buries the work,
 and a tool met at step 2 is needed again at step 7, where it is nowhere to be
 found — scrolling back through five steps to re-read `math.abs` is how a

@@ -402,9 +402,14 @@ Two more invisible regions, same grammar as `ws:resume`. They mark the parts of 
 The author keeps writing each one **beside the step that needs it** — that is where it is
 understood, and the markers do not change how the subject reads on GitHub. The platform lifts
 both out and shows them on `/toolbox`, a page of its own in the navbar, in reading order. The
-step keeps a line in the same position naming what was there, and linking to it:
+step keeps a line in the same position naming what was there, with a button:
 
 > 🧰 Les outils de cette étape : `if / then / end`, `not`. Ouvrir la boîte à outils
+
+The button opens a dialog over the step with **that step's sections only** — its toolbox, and
+its glossary entry if it has one — rendered exactly as on `/toolbox` (code, images, `ws:anim`
+players). The dialog links to the whole `/toolbox` for anyone who wants everything; without
+JavaScript the button is that link.
 
 Two things this buys. A step no longer opens with half a screen of reference before the work
 starts; and a tool met at step 2 is still reachable at step 7, where scrolling back through five

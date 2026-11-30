@@ -505,9 +505,142 @@
       // participant last chose, like the ones rendered with the page.
       restoreFolds(step);
       highlight(step);
+      enhanceToolboxLinks(step);
       var name = step.querySelector(".ws-step-name");
       if (name) name.textContent = payload.data.name;
     }
+  }
+
+  /* ---------- a step's toolbox, in a dialog over the page ---------- */
+
+  /* « Open the toolbox » used to leave for /toolbox in a new tab, which holds
+     every tool of the subject. What a participant wants at that moment is the
+     tools of the step in front of them, without losing the step or the runtime
+     pane beside it. So the button opens a dialog here with that step's own
+     sections, which the server rendered into a <template> beside the button
+     (workshop_step_body.html) — the same HTML the toolbox page shows, not a
+     second rendering in the browser. The whole toolbox stays one link away.
+
+     A <dialog> opened with showModal(), like the image zoom (zoom.js): the top
+     layer is above the runtime pane whatever its z-index, the page behind
+     becomes inert, Escape closes it, and the pane's frame keeps running under
+     the backdrop. When the pane is open the dialog sits over the subject
+     column, so the code stays in sight beside it (workshop.css). */
+  var toolbox = null;
+
+  function buildToolbox() {
+    var d = document.createElement("dialog");
+    d.className = "ws-toolbox-dialog";
+    d.setAttribute("aria-labelledby", "ws-toolbox-dialog-title");
+    // Focus goes to the dialog itself, not to its first control: the title is
+    // what gets announced, and a mouse user gets no focus ring on the X.
+    d.tabIndex = -1;
+    d.innerHTML =
+      '<div class="ws-toolbox-dialog-frame">' +
+      '<header class="ws-toolbox-dialog-head">' +
+      '<p class="ws-toolbox-dialog-eyebrow"><span aria-hidden="true">🧰</span> </p>' +
+      '<h2 class="ws-toolbox-dialog-title" id="ws-toolbox-dialog-title"></h2>' +
+      '<button type="button" class="ws-toolbox-dialog-close epi-icon-btn">' +
+      '<i class="fas fa-xmark" aria-hidden="true"></i></button>' +
+      '</header>' +
+      '<div class="ws-toolbox-dialog-body"></div>' +
+      '<footer class="ws-toolbox-dialog-foot">' +
+      '<a class="ws-toolbox-dialog-all" target="_blank" rel="noopener"></a>' +
+      '</footer>' +
+      '</div>';
+    d.querySelector(".ws-toolbox-dialog-eyebrow").appendChild(
+      document.createTextNode(t("toolbox", "Toolbox")));
+    var close = d.querySelector(".ws-toolbox-dialog-close");
+    close.setAttribute("aria-label", t("toolboxClose", "Close the toolbox"));
+    close.title = t("toolboxClose", "Close the toolbox");
+    close.addEventListener("click", function () { d.close(); });
+    var all = d.querySelector(".ws-toolbox-dialog-all");
+    all.textContent = t("toolboxAll", "See the whole toolbox");
+    all.appendChild(document.createTextNode(" "));
+    var arrow = document.createElement("i");
+    arrow.className = "fas fa-arrow-up-right-from-square";
+    arrow.setAttribute("aria-hidden", "true");
+    all.appendChild(arrow);
+
+    // A click on the backdrop lands on the dialog element itself: the frame
+    // fills it edge to edge, so nothing inside does.
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) d.close();
+    });
+    // An animation shown large (anim.js, where the Fullscreen API is missing)
+    // owns Escape first: it shrinks back and cancels the key, and the dialog
+    // stays.
+    // Tab goes round inside the dialog instead of out to the browser's own
+    // toolbar: the page behind is inert, so leaving is a dead end anyway.
+    d.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Tab") return;
+      var items = Array.prototype.filter.call(
+        d.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+        function (el) { return !el.disabled && el.getClientRects().length; });
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || document.activeElement === d)) {
+        ev.preventDefault(); last.focus();
+      } else if (!ev.shiftKey && document.activeElement === last) {
+        ev.preventDefault(); first.focus();
+      }
+    });
+    d.addEventListener("close", function () {
+      // Every animation stops with it. Emptying the body unloads the videos;
+      // the pause first, so not one more frame is decoded on the way out.
+      d.querySelectorAll("video").forEach(function (v) { try { v.pause(); } catch (e) { /* gone */ } });
+      if (document.fullscreenElement && d.contains(document.fullscreenElement)) {
+        document.exitFullscreen().catch(function () {});
+      }
+      d.querySelector(".ws-toolbox-dialog-body").replaceChildren();
+      document.documentElement.classList.remove("ws-toolbox-dialog-on");
+      var back = d._opener;
+      d._opener = null;
+      if (back && back.isConnected) back.focus();
+    });
+    document.body.appendChild(d);
+    return d;
+  }
+
+  function openToolbox(button) {
+    var tpl = document.getElementById(button.dataset.toolbox);
+    if (!tpl || !tpl.content) return false;
+    if (!toolbox) toolbox = buildToolbox();
+    if (toolbox.open) return true;
+    toolbox.querySelector(".ws-toolbox-dialog-title").textContent =
+      tpl.dataset.title || "";
+    var body = toolbox.querySelector(".ws-toolbox-dialog-body");
+    // A copy, so the next opening starts from the template again: anim.js
+    // replaces each marked image with a player, and that has to happen fresh
+    // every time — it does, through its MutationObserver on the document.
+    body.replaceChildren(tpl.content.cloneNode(true));
+    body.scrollTop = 0;
+    highlight(body);
+    toolbox.querySelector(".ws-toolbox-dialog-all").href = button.getAttribute("href");
+    // Over the subject column when the runtime pane leaves it room enough to
+    // read in; over the whole screen when it does not (workshop.css).
+    var pane = document.querySelector("#ws-runtime:not([hidden])");
+    var room = pane ? window.innerWidth - pane.getBoundingClientRect().width : window.innerWidth;
+    toolbox.classList.toggle("ws-toolbox-dialog-beside", !!pane && room >= 560);
+    toolbox._opener = button;
+    document.documentElement.classList.add("ws-toolbox-dialog-on");
+    toolbox.showModal();
+    toolbox.focus();
+    return true;
+  }
+
+  // The link becomes the button it now is: no new tab, no "in a new tab" in
+  // its name, and a dialog announced. Done in place on whatever bodies the
+  // page holds, and again on a body filled in after a solve (fillBody).
+  function enhanceToolboxLinks(scope) {
+    if (typeof HTMLDialogElement !== "function") return;
+    (scope || ROOT).querySelectorAll(".ws-toolbox-open[data-toolbox]").forEach(function (a) {
+      if (!document.getElementById(a.dataset.toolbox)) return;
+      a.removeAttribute("target");
+      a.removeAttribute("aria-label");
+      a.setAttribute("role", "button");
+      a.setAttribute("aria-haspopup", "dialog");
+    });
   }
 
   /* `holdScrollUntil` is a performance.now() timestamp, or 0. Everything else
@@ -780,6 +913,21 @@
       if (choice) { toggleChoice(choice); return; }
       var send = ev.target.closest(".ws-opinion-send");
       if (send) sendOpinion(send.closest(".ws-opinion"));
+    });
+
+    // A step's toolbox, in a dialog. A modified click (ctrl, middle button)
+    // still means "the whole toolbox, in a tab": the link is left alone.
+    enhanceToolboxLinks(ROOT);
+    ROOT.addEventListener("click", function (ev) {
+      var open = ev.target.closest(".ws-toolbox-open[data-toolbox]");
+      if (!open || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+      if (openToolbox(open)) ev.preventDefault();
+    });
+    // role="button" promises Space as well as Enter.
+    ROOT.addEventListener("keydown", function (ev) {
+      if (ev.key !== " ") return;
+      var open = ev.target.closest && ev.target.closest(".ws-toolbox-open[data-toolbox]");
+      if (open && openToolbox(open)) ev.preventDefault();
     });
 
     ROOT.addEventListener("submit", function (ev) {

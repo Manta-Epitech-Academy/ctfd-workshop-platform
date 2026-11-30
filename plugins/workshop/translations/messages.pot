@@ -76,6 +76,9 @@ msgstr ""
 msgid "Click a step to open it."
 msgstr ""
 
+msgid "Close the toolbox"
+msgstr ""
+
 msgid "Completed"
 msgstr ""
 
@@ -382,6 +385,9 @@ msgid "Review"
 msgstr ""
 
 msgid "Scoreboard"
+msgstr ""
+
+msgid "See the whole toolbox"
 msgstr ""
 
 msgid "Send"

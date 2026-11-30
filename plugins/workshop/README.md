@@ -47,8 +47,8 @@ Reference material an author fences in the content — `<!-- ws:toolbox -->` aro
 tools, `<!-- ws:glossary -->` around a glossary — is lifted out of the step and gathered on
 `/toolbox`, a navbar entry that opens in its own tab. The step keeps a line in the same
 position naming what was there (names derived from the `🧰`/`🗺️` titles, nothing to
-maintain) and linking to it. A section is open exactly when its step is: a locked step shows
-its name and nothing else, so the page has the same shape from the first minute. Everything
+maintain) and linking to it. Every section is shown whatever the state of its step — reading
+is never locked (PLAN.md §72) — so the page has the same shape from the first minute. Everything
 lives in `toolbox.py` (pure helpers) and `page.py` (`_reference`, the route); the markers
 travel inside the challenge description like `ws:resume` does, so nothing is stored twice.
 

@@ -10,8 +10,9 @@ so the introduction to a part disappeared until the participant unlocked it.
 Exercises routinely say "reuse the code above", so the step after it pointed at
 something invisible.
 
-Prose is not a statement. A locked step hides its statement, its hints and its
-quiz, and shows its title (page.py); a part introduction belongs with the title.
+Since PLAN.md §72 a locked step shows its statement as well (only its answer
+control waits), so a part introduction is no longer the only prose a locked-out
+participant can read; this check still holds it to being on the page, in order.
 
 Three things are checked per subject:
 

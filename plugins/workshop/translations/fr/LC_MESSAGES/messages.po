@@ -166,8 +166,8 @@ msgstr "Entre ton code"
 msgid "Enter your code to get your work back."
 msgstr "Entre ton code pour retrouver ton travail."
 
-msgid "Everything the workshop has given you so far, in one place."
-msgstr "Tout ce que l'atelier t'a donné jusqu'ici, au même endroit."
+msgid "Everything the workshop gives you, in one place."
+msgstr "Tout ce que l'atelier te donne, au même endroit."
 
 msgid "Finish"
 msgstr "Termine"
@@ -325,8 +325,8 @@ msgstr "Ne fait plus partie du sujet"
 msgid "Nobody checks this for you: mark the step done once your work is finished."
 msgstr "Personne ne vérifie à ta place : coche l'étape quand ton travail est fini."
 
-msgid "Not available yet."
-msgstr "Pas encore accessible."
+msgid "Its steps cannot be validated yet."
+msgstr "Ses étapes ne peuvent pas encore être validées."
 
 msgid "Not started"
 msgstr "Pas commencé"
@@ -406,9 +406,6 @@ msgstr "Entre une adresse e-mail valide"
 
 msgid "Powered by CTFd"
 msgstr ""
-
-msgid "Preview"
-msgstr "Jeter un oeil"
 
 msgid "Profile"
 msgstr ""
@@ -566,8 +563,8 @@ msgstr "Cette page a besoin de JavaScript."
 msgid "This step is just something to read"
 msgstr "Cette étape est juste à lire"
 
-msgid "This step is not available yet."
-msgstr "Cette étape n'est pas encore accessible."
+msgid "You cannot validate this step yet."
+msgstr "Tu ne peux pas encore valider cette étape."
 
 msgid "This subject carries no toolbox yet."
 msgstr "Ce sujet n'a pas encore de boîte à outils."
@@ -628,9 +625,6 @@ msgstr "Les outils, étape par étape"
 msgid "Unlock this hint for {n} points?"
 msgstr "Débloquer cet indice pour {n} points ?"
 
-msgid "Unlocks with this step."
-msgstr "S'ouvre en même temps que cette étape."
-
 msgid "User Name"
 msgstr ""
 
@@ -689,17 +683,23 @@ msgstr "faite"
 msgid "locked"
 msgstr "verrouillée"
 
+msgid "open this step"
+msgstr "ouvrir cette étape"
+
 msgid "next"
 msgstr "ensuite"
 
 msgid "starter"
 msgstr "pour commencer"
 
-msgid "to open this part."
-msgstr "pour ouvrir cette partie."
+msgid "to validate the steps of this part."
+msgstr "pour pouvoir valider les étapes de cette partie."
 
-msgid "to unlock this step."
-msgstr "pour débloquer cette étape."
+msgid "to validate this step."
+msgstr "pour pouvoir valider cette étape."
+
+msgid "you can read it; finish the steps before it to validate it"
+msgstr "tu peux la lire ; termine les étapes d'avant pour la valider"
 
 msgid "your path"
 msgstr "ton parcours"
@@ -735,8 +735,8 @@ msgid "Your work is no longer being saved. Reload the page."
 msgstr "Ton travail n'est plus enregistré. Recharge la page."
 
 #, python-format
-msgid "What %(subject)s has given you so far, in one place."
-msgstr "Ce que %(subject)s t'a donné jusqu'ici, au même endroit."
+msgid "What %(subject)s gives you, in one place."
+msgstr "Ce que %(subject)s te donne, au même endroit."
 
 msgid "Show every subject"
 msgstr "Voir tous les sujets"

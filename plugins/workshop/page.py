@@ -17,12 +17,15 @@ means the quiz controls have exactly one implementation for this page
 (templates/workshop_step_body.html) instead of a JS copy that can drift.
 
 The same partial is served by `/api/v1/workshop/step/<id>` so that a step
-which unlocks *while the page is open* can be filled in place, without a
-reload and without shipping locked statements to the browser up front.
+which unlocks *while the page is open* can be re-rendered in place, without a
+reload: its answer control goes from waiting to usable.
 
-Visibility: a locked step shows its **title** (the workshop syllabus is not a
-secret — a participant should see what is coming) but never its statement,
-hints or quiz. Flip REVEAL_LOCKED_TITLES to hide titles too, CTF-style.
+Visibility (PLAN.md §72): **reading is never locked.** Every step shows its
+title, its statement, its short version and its hints, whatever its
+prerequisites. What a prerequisite gates is *validation*: a locked step's
+answer control is rendered disabled with a line naming the steps to finish
+first, and CTFd's own attempt endpoint refuses the submission anyway
+(`api/v1/challenges.py`, the `prerequisites` check), which is the real guard.
 """
 import json
 import re
@@ -63,16 +66,13 @@ from .runtime_options import with_start_options
 # this page shows on one gathered page instead — see toolbox.py.
 from .cue import place_cues
 from .highlight import box_doit_section
-from .toolbox import (GLOSSARY_OPEN, HERE, TOOLBOX_OPEN, lift_leading_heading,
+from .toolbox import (HERE, lift_leading_heading,
                       split_glossary, split_toolbox, strip_leading_heading,
                       tool_names)
 
 workshop_page = Blueprint(
     "workshop_page", __name__, template_folder="templates"
 )
-
-# A locked step still shows its name (workshop syllabus, not a CTF secret).
-REVEAL_LOCKED_TITLES = True
 
 DONE, CURRENT, TODO, LOCKED = "done", "current", "todo", "locked"
 # A closing note: readable, never completable, and counted in nothing. It must
@@ -149,11 +149,10 @@ def _split_context(html):
 def _lead(challenge):
     """The part's opening prose, carried by whichever step it precedes.
 
-    Deliberately *not* part of `_body`: a body is withheld while a step is
-    locked, and the lead must not be. It is the part's introduction — the same
-    category as a step title, which locked steps already show, and the exercise
-    after it routinely says "reuse the code above". Hiding it leaves a heading
-    with nothing under it and an exercise referring to something invisible.
+    Not part of `_body`: it is the part's introduction, rendered once above the
+    steps (`_part_lead`) rather than inside the step that carries it. It used
+    to be the only prose a locked step showed (§24); since §72 a locked step
+    shows its whole body too, so the split is about placement, not access.
     """
     # place_cues: the lead is where a part says « ouvre le runtime », and the
     # launcher it points at is on this very page (cue.py).
@@ -374,7 +373,7 @@ def _steps(user):
 
         step = {
             "id": c.id,
-            "name": c.name if (unlocked or is_solved or REVEAL_LOCKED_TITLES) else "???",
+            "name": c.name,
             "category": c.category,
             "points": c.value,
             "type": c.type,
@@ -390,14 +389,16 @@ def _steps(user):
             # end a part, and say so.
             "final": final_id is not None and c.id == final_id,
             "unlocked": unlocked,
-            # what the participant must finish first, so a locked step explains
-            # itself instead of just refusing. `_resolve_links` adds the href.
+            # what the participant must finish before validating this one, so a
+            # locked step explains why its control is waiting. `_resolve_links`
+            # adds the href.
             "blocked_by": [{"id": p, "name": names[p]}
                            for p in prereqs if p not in solved],
-            # Teaching prose, not a statement: always rendered (see _lead).
+            # Teaching prose, lifted above the steps (see _lead).
             "lead": _lead(c),
-            "body": (_body(c, user, validation.get(c.id), is_solved)
-                     if (unlocked or is_solved) else None),
+            # Always built: reading is never locked (§72). Only the answer
+            # control depends on `unlocked`, and the template decides that.
+            "body": _body(c, user, validation.get(c.id), is_solved),
         }
         steps.append(step)
     return steps
@@ -654,9 +655,9 @@ def _open_states(steps):
     """Which steps start unfolded.
 
     The current step, normally. But a part can be entirely locked (part 2 before
-    part 1 is finished), and a page of collapsed padlocks with nothing open is
-    indistinguishable from a read-only page — so unfold the first one, which is
-    the one carrying the explanation and the link out.
+    part 1 is finished), and a page of collapsed padlocks with nothing open
+    gives nothing to read — so unfold the first one: its statement can be read
+    ahead, and its answer control names the step to finish and links to it.
     """
     for step in steps:
         step["open"] = step["state"] == CURRENT
@@ -744,7 +745,8 @@ CARD_TEXT = {
     CURRENT: (_l("In progress"), _l("Continue")),
     TODO: (_l("Not started"), _l("Start")),
     INFO: (_l("Just something to read"), _l("Read")),
-    LOCKED: (_l("Locked"), _l("Preview")),
+    # A locked part is read like any other (§72): only its validation waits.
+    LOCKED: (_l("Locked"), _l("Read")),
 }
 
 
@@ -916,12 +918,11 @@ def _reference(user, subject=None):
     TIC-80 ». The navbar entry asks for nothing and gets everything. With
     several subjects every entry is titled by its subject either way.
 
-    States come from the same `_steps` pass every other view uses, so a tool is
-    open here exactly when its step is open on the workshop page. The content
-    is read from the challenge rows instead, because a locked step has no body
-    in `_steps` and this page still names it: knowing that step 7 brings a tool
-    is not the same as being handed it, and a page that grows new rows as you
-    go gives no sense of what the subject holds.
+    States come from the same `_steps` pass every other view uses, so a tool
+    here carries the same state as its step on the workshop page. The content
+    is shown for every step, locked or not: reading is never locked (§72), and
+    a tool met in the statement of a step read ahead has to be findable here
+    too. The page has the same shape from the first minute.
     """
     steps = {s["id"]: s for s in _steps(user)}
     docs = _documents()
@@ -937,30 +938,20 @@ def _reference(user, subject=None):
         slug, subject_title = owner.get(challenge.id, (None, None))
         if subject and slug != subject:
             continue
-        open_to_them = step["unlocked"] or step["solved"]
         name = step["name"]
         if several and subject_title:
             name = f"{subject_title}: {name}"
         entry = {"id": challenge.id, "name": name, "state": step["state"],
-                 "href": step_href(challenge.id, pages), "locked": not open_to_them}
-        if open_to_them:
-            region, rest = split_glossary(challenge.html)
-            toolbox, _ = split_toolbox(rest)
-            if region:
-                heading, body = lift_leading_heading(region)
-                glossary.append({**entry, "html": markup(body),
-                                 "title": markup(heading) if heading else ""})
-            if toolbox:
-                tools.append({**entry, "html": markup(strip_leading_heading(toolbox)),
-                              "tools": [markup(n) for n in tool_names(toolbox)]})
-        else:
-            # The markers are read from the source, not from the rendered body:
-            # nothing of a locked step's content is built here, let alone sent.
-            source = challenge.description or ""
-            if GLOSSARY_OPEN in source:
-                glossary.append({**entry, "html": "", "tools": []})
-            if TOOLBOX_OPEN in source:
-                tools.append({**entry, "html": "", "tools": []})
+                 "href": step_href(challenge.id, pages)}
+        region, rest = split_glossary(challenge.html)
+        toolbox, _ = split_toolbox(rest)
+        if region:
+            heading, body = lift_leading_heading(region)
+            glossary.append({**entry, "html": markup(body),
+                             "title": markup(heading) if heading else ""})
+        if toolbox:
+            tools.append({**entry, "html": markup(strip_leading_heading(toolbox)),
+                          "tools": [markup(n) for n in tool_names(toolbox)]})
     return glossary, tools
 
 
@@ -1125,13 +1116,18 @@ def workshop_runtime(doc_slug):
 @check_challenge_visibility
 @authed_only
 def step_body(challenge_id):
-    """Body of a step that just unlocked — same partial the page renders."""
+    """One step, re-rendered with the same partial the page uses.
+
+    Asked for after a solve, for every step whose state moved: one that just
+    became answerable gets its control enabled, one just solved gets the
+    completed note. A locked step is served too — its body is on the page
+    already (§72) — so there is no 403 here; validation is what is gated, and
+    CTFd's attempt endpoint is where it is.
+    """
     user = get_current_user()
     step = next((s for s in _steps(user) if s["id"] == challenge_id), None)
     if step is None:
         abort(404)
-    if step["body"] is None:
-        abort(403)
     return jsonify({
         "success": True,
         "data": {

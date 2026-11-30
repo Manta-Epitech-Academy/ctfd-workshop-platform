@@ -12,8 +12,8 @@ ten live instances, audience French *lycéens* aged 15 to 18.
 ## What it gives you
 
 - **Progressive unlocking**, free. `Challenges.requirements` is already a JSON column of
-  prerequisites, and CTFd already filters locked challenges out of the API and refuses their
-  submissions. Zero lines were written for it.
+  prerequisites, and CTFd already refuses submissions to a step whose prerequisites are not
+  solved. The workshop page lets every step be read ahead; only validation waits (PLAN.md §72).
 - **One page per subject** instead of a card grid with a modal per challenge — steps as
   accordions, a stepper, the current step open on load.
 - **Existing web apps embedded as runtimes.** An editor or emulator that already runs in a browser

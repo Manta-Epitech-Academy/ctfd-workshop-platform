@@ -496,6 +496,12 @@ looks like a thing to do.
 **Not folded away.** The syllabus is not a secret (`PLAN.md` §13) and seeing what is coming is the
 point; a fold would put a click between a participant and the shape of the work.
 
+**Opened, a locked step is a card again** (`PLAN.md` §72). Its whole statement can be read ahead,
+so it gets the border and background of the step it will become. Only its answer control says it
+is locked: the fields muted inside a disabled fieldset, and in place of the buttons a padlock with
+the sentence naming the step to finish. The padlock and the words carry the state; the muted
+fields only corroborate it.
+
 ## State glyphs come from CSS, once
 
 The five-state icon table used to exist in four places: two templates, `workshop_page.js`, and the

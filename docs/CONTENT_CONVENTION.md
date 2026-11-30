@@ -415,10 +415,11 @@ Two things this buys. A step no longer opens with half a screen of reference bef
 starts; and a tool met at step 2 is still reachable at step 7, where scrolling back through five
 steps to re-read it is how a participant loses their place.
 
-**Gated like everything else.** A section is open exactly when its step is: the toolbox page
-shows the name of a locked step and nothing else, the same contract the workshop page keeps for
-locked step titles. The page therefore has the same shape from the first minute, which is what
-lets it answer "is there anything more coming".
+**Never gated.** Every section is on the toolbox page from the first minute, whatever the state
+of its step, the same contract the workshop page keeps for statements (PLAN.md §72): reading is
+never locked, only validation is. Each entry still carries its step's state icon, so a tool from
+a step not reached yet reads as one. The page has the same shape from the first minute, which is
+what lets it answer "is there anything more coming".
 
 **What is a tool, and what is its name.** Each quoted block (`>` lines, separated by a blank
 line) inside the region is one tool. Its names are what its **first line** says in backticks —
@@ -1090,6 +1091,13 @@ provision(workshop_repo_url, ref) / admin "Sync" (or webhook on session-free ins
 A chapter is a scope for a topology, not a challenge — it never becomes one. A document that
 marks no chapter behaves as a single linear chapter, so content written before topologies
 existed keeps exactly the shape it had.
+
+**What a prerequisite gates is validation, never reading** (PLAN.md §72). Every step of every
+part can be opened and read from the first minute: its statement, its short version, its hints
+and its toolbox. A step whose prerequisites are not solved shows its answer control disabled,
+with a padlock and « Termine “…” pour pouvoir valider cette étape. », and CTFd refuses an attempt
+on it. So "locked" below always means *cannot be validated yet*, and a statement can be read
+before the steps above it are done.
 
 ```markdown
 # Gameplay

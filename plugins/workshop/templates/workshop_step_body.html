@@ -23,23 +23,32 @@
    Controls carry the answer in `value`; assets/workshop_page.js turns them
    into the submission grammar the server grades ("B" / "A,D" / "A-c,B-a").
    All platform strings English (CLAUDE.md); content stays in its own language.
+
+   Reading is never locked (PLAN.md §72): the statement, the short version and
+   the hints render for every step. A step whose prerequisites are not solved
+   is `waiting`: its answer control is rendered disabled, with no submit
+   button, and a line naming what to finish first. The page refusing is a
+   courtesy; CTFd's attempt endpoint refusing (403) is the guard.
 #}
-{% if step.body is none %}
-  <div class="ws-locked-note">
+{% set waiting = not step.unlocked and not step.solved %}
+{% macro waiting_note(step) %}
+  {# Padlock AND words, never colour alone. The blocker is often on another
+     part's page, so it is a link: naming a step the participant cannot see
+     from here is a dead end. #}
+  <p class="ws-locked-note ws-waiting-note">
+    <i class="fas fa-lock" aria-hidden="true"></i>
     {% if step.blocked_by %}
-      {# The blocker is often on another part's page, so it is a link: naming a
-         step the participant cannot see from here is a dead end. #}
       {% trans %}Finish{% endtrans %}
       {%- for b in step.blocked_by %}
         “<a href="{{ b.href or '#step-' ~ b.id }}">{{ b.name }}</a>”
         {%- if not loop.last %},{% endif %}
       {%- endfor %}
-      {% trans %}to unlock this step.{% endtrans %}
+      {% trans %}to validate this step.{% endtrans %}
     {% else %}
-      {% trans %}This step is not available yet.{% endtrans %}
+      {% trans %}You cannot validate this step yet.{% endtrans %}
     {% endif %}
-  </div>
-{% else %}
+  </p>
+{% endmacro %}
   {% if step.body.summary %}
     {# The author's own short version (convention §3.4). Folded open, never
        instead of the statement: a step that says "reuse the code above" needs
@@ -129,6 +138,11 @@
   {% if step.body.quiz_type == 'info' %}
     {# A closing note: nothing to submit, nothing to score. #}
 
+  {% elif waiting and step.body.quiz_type == 'rating' %}
+    {# The closing step's list is not content to read ahead: it asks how the
+       part went, which only means something at the end of it. #}
+    {{ waiting_note(step) }}
+
   {% elif step.body.quiz_type == 'rating' %}
     {# Every part ends with one of these, so only the last may claim to be the
        end of the workshop. The sync names it (`workshop_final_step`). #}
@@ -199,8 +213,15 @@
       </div>
     {% endif %}
   {% else %}
-    <form class="ws-form" data-challenge-id="{{ step.id }}"
-          data-answer-kind="{{ step.body.answer_kind }}">
+    {# A waiting step keeps its form, disabled: a quiz's questions are part of
+       what can be read ahead, and the field says what will be asked for. The
+       `fieldset[disabled]` greys every control at once and takes them out of
+       the tab order; `data-waiting` is what assets/workshop_page.js checks
+       before sending anything. #}
+    <form class="ws-form{% if waiting %} ws-form-waiting{% endif %}" data-challenge-id="{{ step.id }}"
+          data-answer-kind="{{ step.body.answer_kind }}"
+          {% if waiting %}data-waiting="1" aria-disabled="true"{% endif %}>
+      <fieldset class="ws-form-fields"{% if waiting %} disabled{% endif %}>
       {% set spec = step.body.quiz_spec %}
       {% set items = spec.get("items") or [] %}
       {% set left = spec.get("left") or [] %}
@@ -305,7 +326,11 @@
         <input class="form-control ws-answer" type="text" autocomplete="off"
                placeholder="{{ {'code': _('Validation code'), 'token': _('Token')}.get(step.body.answer_kind, _('Answer')) }}">
       {% endif %}
+      </fieldset>
 
+      {% if waiting %}
+        {{ waiting_note(step) }}
+      {% else %}
       <div class="ws-form-actions">
         <button type="submit" class="btn btn-primary ws-submit-btn">
           {%- if step.body.answer_kind == 'ack' %}{% trans %}I have read this{% endtrans %}
@@ -323,6 +348,7 @@
         {% endif %}
         <span class="ws-feedback" role="status" aria-live="polite"></span>
       </div>
+      {% endif %}
       {% if step.body.note %}
         {# Rendered here rather than imported into the statement: what to
            submit depends on the instance's mode, and a sentence baked into the
@@ -331,4 +357,3 @@
       {% endif %}
     </form>
   {% endif %}
-{% endif %}

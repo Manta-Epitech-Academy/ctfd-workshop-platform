@@ -127,6 +127,10 @@
   // admin only, server-side; what is recorded as the submission says how the
   // step was validated, so the submissions list does not show an empty answer.
   async function submit(form, skip) {
+    // A step read ahead of its prerequisites (PLAN.md §72): its controls are
+    // disabled and it has no button, so this is only reached by a stale DOM.
+    // CTFd would answer 403 anyway; not asking is just quieter.
+    if (form.dataset.waiting) return;
     var id = parseInt(form.dataset.challengeId, 10);
     var answer = skip ? "(admin: validation code skipped)" : collectAnswer(form);
     if (!answer.trim()) {
@@ -681,8 +685,9 @@
         el.dataset.state = state;
         setChipState("step-" + id, state);
         // A step that just became answerable (or just got solved) needs its
-        // body re-rendered: locked bodies hold a placeholder, solved ones
-        // swap the form for the completed note.
+        // body re-rendered: a locked body holds the statement with a disabled
+        // control (§72) that has to become usable, a solved one swaps the
+        // form for the completed note.
         if (was === "locked" || state === "done") pending.push(fillBody(el));
       }
       if (state === "current" && !next) next = el;

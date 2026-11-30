@@ -253,6 +253,10 @@
         x: p.x, y: p.y, width: CW, height: CH, rx: 0,
         fill: fill, stroke: stroke, "stroke-width": n.solved ? 2 : 1.5,
         "stroke-opacity": state === "locked" ? 0.5 : 1,
+        // A shape, not only a colour: a locked node used to read as '???',
+        // and now that it carries its real name (PLAN.md §72) the dashed
+        // outline is what tells it apart without colour.
+        "stroke-dasharray": state === "locked" ? "5 3" : "none",
       }));
       var label = svgEl("text", {
         x: p.x + 12, y: p.y + CH / 2 + 4,
@@ -266,11 +270,16 @@
       // Tooltip: the label is truncated, and locked steps need an explanation.
       var tip = svgEl("title", {});
       tip.textContent = n.unlocked
-        ? n.name + " — open this challenge"
-        : "Locked — solve its prerequisites first";
+        ? n.name + " — " + t("graphOpenTip", "open this step")
+        : n.name + " — " + t("graphLockedTip",
+            "you can read it; finish the steps before it to validate it");
       g.appendChild(tip);
 
-      if (n.unlocked) {
+      // Every node is a link on the Parcours page: a locked step can be read on
+      // its workshop page (PLAN.md §72), only its validation waits. On the
+      // challenge board it cannot — CTFd's board lists only unlocked
+      // challenges — so there a locked node stays a plain box.
+      if (n.unlocked || !onChallengeBoard()) {
         // <a> (not just a click handler) so the box behaves like a link:
         // middle-click / ctrl-click open it in a new tab, and it is focusable.
         var a = svgEl("a", { class: "ws-node-link" });

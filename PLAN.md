@@ -440,9 +440,9 @@ Design rules that came out of it:
   out): every chip and step carries an icon (✓ ▶ ○ 🔒) plus a screen-reader state word.
 - **Do not make people click to read.** The current step is open on load, done steps are
   folded, locked ones show what unlocks them. Accordion-by-default would add a click per step.
-- **Locked steps show their title, never their statement** (`REVEAL_LOCKED_TITLES`). A workshop
-  syllabus is not a secret — seeing what is coming is the point — but content stays server-side
-  until the prerequisite is solved.
+- ~~**Locked steps show their title, never their statement** (`REVEAL_LOCKED_TITLES`).~~
+  *Superseded by §72 (2026-11-29): every step's statement, hints and toolbox are readable;
+  only its answer control waits for the prerequisites.*
 - **Nothing reloads.** Answering re-reads `/api/v1/workshop/graph`, updates the steppers, and
   fills whatever just unlocked via `/api/v1/workshop/step/<id>`, which renders the *same*
   Jinja partial the page uses — one implementation of the quiz controls, no JS copy to drift.
@@ -1913,6 +1913,10 @@ case-sensitive, or a freeform quiz whose content asked for it.
 
 
 ## 24. The part introduction was withheld with the step (2026-08-25)
+
+> Since §72 (2026-11-29) nothing of a step is withheld, so the line this section drew between a
+> statement and a part introduction no longer decides access. The split it introduced stays: it
+> is where the introduction is *placed*.
 
 Reported from the room: on the pypong workshop page the section `## Faire bouger le pad` — the
 bullet list, the `padx` code block and the sentence after it — did not appear at all. The exercise
@@ -6104,6 +6108,86 @@ the only way to be filed under a code is the token door, and off closed it.
 - Checks: `scripts/board_codes_check.py` (new, 33 checks), and `toggle_check.py` now restores
   any of the three states.
 
+## 72. Reading is never locked (2026-11-29)
+
+Asked for by Kevin: « Il doit être possible de LIRE les étapes et les parties qui ne sont pas
+encore débloquées. Lorsqu'un code de validation est correctement entré, on laisse le participant
+valider le(s) prochain(s) code(s). Mais dans aucun cas une étape non validée n'empêche de consulter
+les étapes suivantes. »
+
+So a prerequisite gates **validation**, and nothing else. §13 had drawn the line at the title: a
+locked step showed its name and withheld its statement, hints and quiz, and §24 had already had
+to pull the part introduction across that line by hand.
+
+### 72.1 What was withheld, and where
+
+- `page.py` `_steps`: `"body": … if (unlocked or is_solved) else None` — no statement, short
+  version, hints or control for a locked step. `REVEAL_LOCKED_TITLES` decided the title.
+- `page.py` `step_body`: a 403 for a locked step, so the page could not fetch it either.
+- `templates/workshop_step_body.html`: a step with no body rendered « Termine “X” pour débloquer
+  cette étape. » and nothing else.
+- `page.py` `_reference` and `templates/workshop_toolbox.html`: a locked step's toolbox and
+  glossary sections were named, with « S'ouvre en même temps que cette étape. » instead of the
+  content.
+- `graph.py`: a locked node was `"???"`, name and category; `assets/graph.js` drew it as a box
+  that was not a link.
+- The index card of a locked part: « Jeter un oeil » and « … pour ouvrir cette partie. »
+
+`/workshop/<doc>` itself never refused a locked part, and still does not.
+
+### 72.2 What changed
+
+- **Every step has a body.** `_steps` builds it whatever the state, `REVEAL_LOCKED_TITLES` is gone,
+  and `step_body` serves any visible step.
+- **The control waits.** A step that is neither unlocked nor solved is `waiting` in the partial:
+  its form is rendered inside a `<fieldset disabled>` (a quiz's questions can be read ahead), with
+  no submit button and no « Skip validation code », and a line in its place — padlock and words,
+  « Termine “X” pour pouvoir valider cette étape. », X linked to where it can be done. A locked
+  closing step shows that line instead of its rating list. `data-waiting` on the form makes
+  `workshop_page.js` send nothing.
+- **Unlocking re-renders in place**, as before: after a solve `refresh()` re-fetches every step
+  whose state left `locked`, and the fresh partial has the control enabled.
+- **Toolbox**: every section is shown; each entry keeps its step's state icon.
+- **Parcours**: real names everywhere. On the Parcours page a locked node is a link to its step;
+  on CTFd's own board it stays a box, since the board lists unlocked challenges only. Without
+  `???` a locked node needed a non-colour signal, so its outline is dashed (and so is the legend
+  swatch). Both tooltips are translated.
+- **Index**: a locked card says « Verrouillé », its button says « Lire », and its note says
+  « Termine “X” pour pouvoir valider les étapes de cette partie. »
+- **CSS**: an open locked step gets the card look back (it is a page to read now, not a quiet
+  row); the disabled fields are muted, the line beside them is not.
+
+Unchanged on purpose: which step is CURRENT (still the first one that can be validated, so
+`_open_states`, the runtime's step and the scroll after a solve point at the same place), the
+counters, the part and card states, the answer sheet's "where they are", the Jump outbox. All of
+them read solves and prerequisites, not what is shown.
+
+### 72.3 What still protects a submission
+
+Nothing in the page. CTFd's `POST /api/v1/challenges/attempt` checks the challenge's
+`requirements.prerequisites` against the account's solves and answers 403 when one is missing
+(`CTFd/api/v1/challenges.py`, in `ChallengeAttempt.post`, before the challenge class is called);
+it does so for an admin too, so the admin's skip flag (§49) cannot jump a prerequisite either.
+The sync writes those requirements exactly as before. Hiding the button is a courtesy.
+
+CTFd's own `/api/v1/challenges` list still filters locked challenges (and anonymizes them, as the
+sync asks). That is the board's view, which is admin-only in the navbar since §30; nothing on the
+participant path reads it.
+
+### 72.4 Hints of a locked step: shown, and revealable
+
+Decided as part of "reading is free". A hint is text written to help with a step (convention
+§3.6), and CTFd's `POST /api/v1/unlocks` has never checked the challenge's prerequisites — the
+page withholding the stub was the only thing in the way, so it was never a guard. A hint revealed
+early is recorded in `HintUnlocks` like any other, and a paid one costs its points the same way.
+
+### 72.5 Checks
+
+`scripts/phase2_validate.py` now asserts the new contract: a locked step's statement is on the
+page and from `/api/v1/workshop/step/<id>`, its control is disabled with no submit button, and
+CTFd still answers 403 to an attempt; the graph names locked nodes; Parcours links them. It also
+fixes a check that could not fail: the old "no statement in the locked step" split the page on
+`class="ws-step`, which also matches `ws-step-summary`, so it looked at an empty string.
 ## 73. A step's toolbox in a dialog (2026-11-29)
 
 Asked for (Kevin): « une version intégrée à la page workshop : une modale qui s'ouvre et qui

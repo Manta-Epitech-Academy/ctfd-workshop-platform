@@ -6,9 +6,10 @@ user, feeding two UI features (both plugin JS, no CTFd core edit):
   - the dedicated "Parcours" path-visualization page
 
 CTFd exposes prerequisites only to admins, so this endpoint computes the
-graph server-side and applies the same visibility rules as the board:
-locked challenge names are hidden ('???') unless the user has unlocked
-(prereqs met) or solved them.
+graph server-side. Every node carries its real name and category, locked or
+not: reading is never locked on the workshop page (PLAN.md §72), and a graph
+of '???' boxes would hide what the page beside it shows. `unlocked` still
+says whether the step can be *validated*; CTFd's attempt endpoint enforces it.
 
 Node: {id, name, category, position, solved, unlocked, prerequisites: [id],
        url}
@@ -66,11 +67,10 @@ def graph():
     for c in challenges:
         pr = prereqs(c)
         is_unlocked = set(pr).issubset(solved)
-        visible = c.id in solved or is_unlocked
         nodes.append({
             "id": c.id,
-            "name": c.name if visible else "???",
-            "category": c.category if visible else "???",
+            "name": c.name,
+            "category": c.category,
             "position": c.position or 0,
             "solved": c.id in solved,
             "unlocked": is_unlocked,
